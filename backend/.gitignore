@@ -1,0 +1,22 @@
+/node_modules
+/.env
+/dist
+/coverage
+/logs
+/pm2
+/webpack-stats.json
+.DS_Store
+docker-compose.yml
+*.log
+# Ignore IDE specific files
+/.idea
+/.vscode
+# Ignore OS specific files
+Thumbs.db
+Desktop.ini
+# Ignore build artifacts
+
+# Ignore test files
+/tests
+# Ignore temporary files
+*.tmp
