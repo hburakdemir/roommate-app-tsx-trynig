@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  firstName    String
+  lastName     String
+  passwordHash String
+  avatar       String
+  createdAt    DateTime @default(now())
+
+  needs            Need[]
+  completions      NeedCompletion[]
+  activities       Activity[]
+
+  @@unique([firstName, lastName])
+  @@map("users")
+}
+
+model Need {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  completion  NeedCompletion?
+  activities  Activity[]
+
+  @@map("needs")
+}
+
+model NeedCompletion {
+  id          String   @id @default(uuid())
+  completedAt DateTime @default(now())
+
+  needId String @unique
+  need   Need   @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  completedById String
+  completedBy   User   @relation(fields: [completedById], references: [id])
+
+  @@map("need_completions")
+}
+
+enum ActivityType {
+  USER_REGISTERED
+  USER_LOGGED_IN
+  NEED_CREATED
+  NEED_COMPLETED
+  NEED_COMPLETION_UNDONE
+}
+
+model Activity {
+  id        String       @id @default(uuid())
+  type      ActivityType
+  createdAt DateTime     @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  relatedNeedId String?
+  relatedNeed   Need?   @relation(fields: [relatedNeedId], references: [id], onDelete: SetNull)
+
+  metadata Json
+
+  @@map("activities")
+}
